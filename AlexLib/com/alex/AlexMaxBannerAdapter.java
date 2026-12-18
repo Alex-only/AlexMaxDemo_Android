@@ -9,12 +9,13 @@ import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
 
-import com.secmtp.sdk.banner.unitgroup.api.CustomBannerAdapter;
-import com.secmtp.sdk.core.api.ATAdConst;
-import com.secmtp.sdk.core.api.ATBiddingListener;
-import com.secmtp.sdk.core.api.ATBiddingResult;
-import com.secmtp.sdk.core.api.ATInitMediation;
-import com.secmtp.sdk.core.api.MediationInitCallback;
+import com.anythink.banner.unitgroup.api.CustomBannerAdapter;
+import com.anythink.core.api.ATAdConst;
+import com.anythink.core.api.ATBiddingListener;
+import com.anythink.core.api.ATBiddingResult;
+import com.anythink.core.api.ATInitMediation;
+import com.anythink.core.api.MediationInitCallback;
+import com.anythink.core.api.ErrorCode;
 import com.applovin.mediation.MaxAd;
 import com.applovin.mediation.MaxAdFormat;
 import com.applovin.mediation.MaxAdViewAdListener;
@@ -74,7 +75,7 @@ public class AlexMaxBannerAdapter extends CustomBannerAdapter {
 
         if (TextUtils.isEmpty(mSdkKey) || TextUtils.isEmpty(mAdUnitId)) {
             if (mLoadListener != null) {
-                mLoadListener.onAdLoadError("", "Max: sdk_key、unit_id could not be null.");
+                mLoadListener.onAdLoadError(ErrorCode.LOAD_NOT_REQUEST_ERROR, "Max: sdk_key、unit_id could not be null.");
             }
             return;
         }
@@ -92,7 +93,7 @@ public class AlexMaxBannerAdapter extends CustomBannerAdapter {
                                     startLoadAd(context, localExtra, false);
                                 } catch (Throwable e) {
                                     if (mLoadListener != null) {
-                                        mLoadListener.onAdLoadError("", e.getMessage());
+                                        mLoadListener.onAdLoadError(ErrorCode.LOAD_NOT_REQUEST_ERROR, e.getMessage());
                                     }
                                 }
 
@@ -103,7 +104,7 @@ public class AlexMaxBannerAdapter extends CustomBannerAdapter {
 
                     @Override
                     public void onFail(String errorMsg) {
-                        notifyATLoadFail("", "Max: " + errorMsg);
+                        notifyATLoadFail(ErrorCode.LOAD_NOT_REQUEST_ERROR, "Max: " + errorMsg);
                     }
                 });
             }
@@ -320,11 +321,12 @@ public class AlexMaxBannerAdapter extends CustomBannerAdapter {
             public void onAdLoadFailed(String s, MaxError maxError) {
                 if (!isBiddingRequest) {
                     if (mLoadListener != null) {
-                        mLoadListener.onAdLoadError(maxError.getCode() + "", maxError.getMessage());
+                        AlexMaxConst.NetworkFail fail = AlexMaxConst.loadFail(maxError.getCode() + "", maxError.getMessage(), "onAdLoadFailed");
+                        mLoadListener.onAdLoadError(fail.code, fail.message);
                     }
                 } else {
                     if (mBiddingListener != null) {
-                        mBiddingListener.onC2SBidResult(ATBiddingResult.fail("Max: error code:" + maxError.getCode() + " | error msg:" + maxError.getMessage()));
+                        mBiddingListener.onC2SBidResult(ATBiddingResult.fail(maxError.getCode() + "|" + maxError.getMessage()));
                         mBiddingListener = null;
                     }
                 }
@@ -405,7 +407,7 @@ public class AlexMaxBannerAdapter extends CustomBannerAdapter {
         initRequestParams(serverExtra);
         if (!(context instanceof Activity)) {
             if (biddingListener != null) {
-                ATBiddingResult biddingResult = ATBiddingResult.fail("Max: context must be activity");
+                ATBiddingResult biddingResult = ATBiddingResult.fail(ErrorCode.LOAD_NOT_REQUEST_ERROR + "|" + "Max: context must be activity");
                 biddingListener.onC2SBidResult(biddingResult);
             }
             return true;
@@ -429,7 +431,7 @@ public class AlexMaxBannerAdapter extends CustomBannerAdapter {
             @Override
             public void onFail(String errorMsg) {
                 if (mBiddingListener != null) {
-                    ATBiddingResult biddingResult = ATBiddingResult.fail("Max: " + errorMsg);
+                    ATBiddingResult biddingResult = ATBiddingResult.fail(ErrorCode.LOAD_NOT_REQUEST_ERROR + "|" + "Max: " + errorMsg);
                     mBiddingListener.onC2SBidResult(biddingResult);
                     mBiddingListener = null;
                 }

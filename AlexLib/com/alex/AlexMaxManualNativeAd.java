@@ -11,9 +11,9 @@ import android.widget.ImageView;
 
 import androidx.annotation.Nullable;
 
-import com.secmtp.sdk.core.api.ATAdConst;
-import com.secmtp.sdk.nativead.api.ATNativePrepareInfo;
-import com.secmtp.sdk.nativead.unitgroup.api.CustomNativeAd;
+import com.anythink.core.api.ATAdConst;
+import com.anythink.nativead.api.ATNativePrepareInfo;
+import com.anythink.nativead.unitgroup.api.CustomNativeAd;
 import com.applovin.mediation.MaxAd;
 import com.applovin.mediation.MaxAdRevenueListener;
 import com.applovin.mediation.MaxError;
@@ -176,6 +176,10 @@ public class AlexMaxManualNativeAd extends CustomNativeAd {
 //                if (ctaView instanceof Button) {
 //                    frameLayout.setCallToActionButton((Button) ctaView);
 //                }
+            }
+            View domainView = nativePrepareInfo.getDomainView();
+            if (domainView != null) {
+                domainView.setTag(8);
             }
         } catch (Throwable e) {
             e.printStackTrace();

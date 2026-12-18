@@ -5,11 +5,12 @@ import android.content.Context;
 import android.text.TextUtils;
 import android.util.Log;
 
-import com.secmtp.sdk.core.api.ATAdConst;
-import com.secmtp.sdk.core.api.ATBiddingListener;
-import com.secmtp.sdk.core.api.ATBiddingResult;
-import com.secmtp.sdk.core.api.MediationInitCallback;
-import com.secmtp.sdk.rewardvideo.unitgroup.api.CustomRewardVideoAdapter;
+import com.anythink.core.api.ATAdConst;
+import com.anythink.core.api.ATBiddingListener;
+import com.anythink.core.api.ATBiddingResult;
+import com.anythink.core.api.MediationInitCallback;
+import com.anythink.core.api.ErrorCode;
+import com.anythink.rewardvideo.unitgroup.api.CustomRewardVideoAdapter;
 import com.applovin.mediation.MaxAd;
 import com.applovin.mediation.MaxError;
 import com.applovin.mediation.MaxReward;
@@ -67,7 +68,7 @@ public class AlexMaxRewardedVideoAdapter extends CustomRewardVideoAdapter {
                 }
             } else {
                 if (mLoadListener != null) {
-                    mLoadListener.onAdLoadError("", "Max: Bidding Cache is Empty or not ready.");
+                    mLoadListener.onAdLoadError(ErrorCode.LOAD_NOT_REQUEST_ERROR, "Max: Bidding Cache is Empty or not ready.");
                 }
             }
             return;
@@ -76,7 +77,7 @@ public class AlexMaxRewardedVideoAdapter extends CustomRewardVideoAdapter {
 
         if (TextUtils.isEmpty(mSdkKey) || TextUtils.isEmpty(mAdUnitId)) {
             if (mLoadListener != null) {
-                mLoadListener.onAdLoadError("", "Max: sdk_key、ad_unit_id could not be null.");
+                mLoadListener.onAdLoadError(ErrorCode.LOAD_NOT_REQUEST_ERROR, "Max: sdk_key、ad_unit_id could not be null.");
             }
             return;
         }
@@ -92,7 +93,7 @@ public class AlexMaxRewardedVideoAdapter extends CustomRewardVideoAdapter {
 
             @Override
             public void onFail(String errorMsg) {
-                notifyATLoadFail("", "Max: " + errorMsg);
+                notifyATLoadFail(ErrorCode.LOAD_NOT_REQUEST_ERROR, "Max: " + errorMsg);
             }
         });
     }
@@ -162,11 +163,12 @@ public class AlexMaxRewardedVideoAdapter extends CustomRewardVideoAdapter {
             public void onAdLoadFailed(String s, MaxError maxError) {
                 if (!isBiddingRequest) {
                     if (mLoadListener != null) {
-                        mLoadListener.onAdLoadError(maxError.getCode() + "", maxError.getMessage());
+                        AlexMaxConst.NetworkFail fail = AlexMaxConst.loadFail(maxError.getCode() + "", maxError.getMessage(), "onAdLoadFailed");
+                        mLoadListener.onAdLoadError(fail.code, fail.message);
                     }
                 } else {
                     if (mBiddingListener != null) {
-                        mBiddingListener.onC2SBidResult(ATBiddingResult.fail("Max: error code:" + maxError.getCode() + " | error msg:" + maxError.getMessage()));
+                        mBiddingListener.onC2SBidResult(ATBiddingResult.fail(maxError.getCode() + "|" + maxError.getMessage()));
                         mBiddingListener = null;
                     }
                 }
@@ -296,7 +298,8 @@ public class AlexMaxRewardedVideoAdapter extends CustomRewardVideoAdapter {
             public void onAdDisplayFailed(MaxAd maxAd, MaxError maxError) {
                 Log.e(TAG, "onAdDisplayFailed: errorCode: " + maxError.getCode() + ",errorMessage: " + maxError.getMessage());
                 if (mImpressionListener != null) {
-                    mImpressionListener.onRewardedVideoAdPlayFailed("" + maxError.getCode(), maxError.getMessage());
+                    AlexMaxConst.NetworkFail fail = AlexMaxConst.showFail("" + maxError.getCode(), maxError.getMessage(), "onAdDisplayFailed");
+                    mImpressionListener.onRewardedVideoAdPlayFailed(fail.code, fail.message);
                 }
             }
         };
@@ -359,7 +362,7 @@ public class AlexMaxRewardedVideoAdapter extends CustomRewardVideoAdapter {
             @Override
             public void onFail(String errorMsg) {
                 if (mBiddingListener != null) {
-                    ATBiddingResult biddingResult = ATBiddingResult.fail("Max: " + errorMsg);
+                    ATBiddingResult biddingResult = ATBiddingResult.fail(ErrorCode.LOAD_NOT_REQUEST_ERROR + "|" + "Max: " + errorMsg);
                     mBiddingListener.onC2SBidResult(biddingResult);
                     mBiddingListener = null;
                 }

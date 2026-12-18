@@ -5,13 +5,13 @@ import android.content.Context;
 import android.text.TextUtils;
 import android.view.ViewGroup;
 
-import com.secmtp.sdk.core.api.ATAdConst;
-import com.secmtp.sdk.core.api.bridge.ATBaseAdAdapter;
-import com.secmtp.sdk.core.api.ATBiddingListener;
-import com.secmtp.sdk.core.api.ATBiddingResult;
-import com.secmtp.sdk.core.api.ErrorCode;
-import com.secmtp.sdk.core.api.MediationInitCallback;
-import com.secmtp.sdk.splashad.unitgroup.api.CustomSplashAdapter;
+import com.anythink.core.api.ATAdConst;
+import com.anythink.core.api.bridge.ATBaseAdAdapter;
+import com.anythink.core.api.ATBiddingListener;
+import com.anythink.core.api.ATBiddingResult;
+import com.anythink.core.api.ErrorCode;
+import com.anythink.core.api.MediationInitCallback;
+import com.anythink.splashad.unitgroup.api.CustomSplashAdapter;
 import com.applovin.mediation.MaxAd;
 import com.applovin.mediation.MaxAdListener;
 import com.applovin.mediation.MaxError;
@@ -59,7 +59,7 @@ public class AlexMaxSplashAdapter extends CustomSplashAdapter {
 
         if (TextUtils.isEmpty(mSdkKey) || TextUtils.isEmpty(mAdUnitId)) {
             if (mLoadListener != null) {
-                mLoadListener.onAdLoadError("", "Max: sdk_key、ad_unit_id could not be null.");
+                mLoadListener.onAdLoadError(ErrorCode.LOAD_NOT_REQUEST_ERROR, "Max: sdk_key、ad_unit_id could not be null.");
             }
             return;
         }
@@ -72,7 +72,7 @@ public class AlexMaxSplashAdapter extends CustomSplashAdapter {
 
             @Override
             public void onFail(String errorMsg) {
-                notifyATLoadFail("", "Max: " + errorMsg);
+                notifyATLoadFail(ErrorCode.LOAD_NOT_REQUEST_ERROR, "Max: " + errorMsg);
             }
         });
     }
@@ -139,14 +139,16 @@ public class AlexMaxSplashAdapter extends CustomSplashAdapter {
 
             @Override
             public void onAdLoadFailed(String s, MaxError maxError) {
-                notifyATLoadFail(maxError.getCode() + "", maxError.getMessage());
+                AlexMaxConst.NetworkFail fail = AlexMaxConst.loadFail(maxError.getCode() + "", maxError.getMessage(), "onAdLoadFailed");
+                notifyATLoadFail(fail.code, fail.message);
             }
 
             @Override
             public void onAdDisplayFailed(MaxAd maxAd, MaxError maxError) {
                 if (mImpressionListener != null) {
                     mDismissType = ATAdConst.DISMISS_TYPE.SHOWFAILED;
-                    mImpressionListener.onSplashAdShowFail(ErrorCode.getErrorCode(ErrorCode.adShowError, maxError.getCode() + "", maxError.getMessage()));
+                    AlexMaxConst.NetworkFail fail = AlexMaxConst.showFail(maxError.getCode() + "", maxError.getMessage(), "onAdDisplayFailed");
+                    mImpressionListener.onSplashAdShowFail(ErrorCode.getErrorCode(ErrorCode.adShowError, fail.code, fail.message));
                     mImpressionListener.onSplashAdDismiss();
                 }
             }
@@ -200,7 +202,7 @@ public class AlexMaxSplashAdapter extends CustomSplashAdapter {
             @Override
             public void onFail(String errorMsg) {
                 if (mBiddingListener != null) {
-                    ATBiddingResult biddingResult = ATBiddingResult.fail("Max: " + errorMsg);
+                    ATBiddingResult biddingResult = ATBiddingResult.fail(ErrorCode.LOAD_NOT_REQUEST_ERROR + "|" + "Max: " + errorMsg);
                     mBiddingListener.onC2SBidResult(biddingResult);
                     mBiddingListener = null;
                 }

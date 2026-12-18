@@ -9,12 +9,12 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
-import com.secmtp.sdk.core.api.ATAdapterLogUtil;
-import com.secmtp.sdk.core.api.ATInitMediation;
-import com.secmtp.sdk.core.api.ATSDK;
-import com.secmtp.sdk.core.api.ATSDKGlobalSetting;
-import com.secmtp.sdk.core.api.MediationInitCallback;
-import com.secmtp.sdk.core.api.bridge.ATAdapterBridgeConst;
+import com.anythink.core.api.ATAdapterLogUtil;
+import com.anythink.core.api.ATInitMediation;
+import com.anythink.core.api.ATSDK;
+import com.anythink.core.api.ATSDKGlobalSetting;
+import com.anythink.core.api.MediationInitCallback;
+import com.anythink.core.api.bridge.ATAdapterBridgeConst;
 import com.applovin.mediation.MaxAd;
 import com.applovin.mediation.MaxAdFormat;
 import com.applovin.sdk.AppLovinMediationProvider;
@@ -56,7 +56,7 @@ public class AlexMaxInitManager extends ATInitMediation {
 
     AtomicBoolean mHasCallbackInit = new AtomicBoolean();
 
-    private final String APPLOVIN_MEDIATION_INIT_MANAGER = "com.secmtp.sdk.mediation.adapters.applovin.ApplovinATInitManager";
+    private final String APPLOVIN_MEDIATION_INIT_MANAGER = "com.anythink.network.applovin.ApplovinATInitManager";
 
     private Object initManagerInstance;
     private Method initSDKMediationAppLovinMethod;
